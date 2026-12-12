@@ -4,3 +4,4 @@ playwright-report/
 _site/
 .superpowers/
 .DS_Store
+.playwright-browsers/

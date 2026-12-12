@@ -20,7 +20,10 @@
     <h1>Coforma: Systems for Success</h1>
     <p>Coforma no longer trades. Its story lives on in this house. Choose a room, or use the arrow keys to explore.</p>
   </header>
-  <div id="house" hidden></div>
+  <div class="controls">
+    <button type="button" id="plain-toggle" hidden>Read it as a plain page</button>
+  </div>
+  <div id="house" tabindex="-1" role="group" aria-label="The haunted house. Arrow keys move between rooms." hidden></div>
   <main id="story">
     <section class="room" id="room-hall" data-room="hall">
       <h2>Front Hall</h2>
@@ -63,5 +66,10 @@
   <footer>
     <p>Coforma, 2011 to 2021.</p>
   </footer>
+  <dialog id="room-dialog" aria-labelledby="room-dialog-title">
+    <div class="dialog-body"></div>
+    <button type="button" class="close">Close</button>
+  </dialog>
+  <script type="module" src="house.js"></script>
 </body>
 </html>
