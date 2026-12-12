@@ -32,7 +32,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site
-          cp index.html 404.html contact.html house.css house.js house-logic.js _site/
+          cp index.html 404.html contact.html house.css house.js house-logic.js scenes.js _site/
           cp coforma.md llms.txt robots.txt sitemap.xml CNAME logo_web.png favicon.png _site/
           cp -R art assets _site/
 
