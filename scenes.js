@@ -18,7 +18,7 @@ export const ITEMS = Object.freeze({
 });
 
 const NARRATION = {
-  [OUTSIDE]: 'Rain drums on an old Queenslander. Lightning shows a ghost by the stairs.',
+  [OUTSIDE]: 'Rain drums on an old Queenslander. A ghost is out in the storm.',
   hall: 'You are in the front hall. A guest book waits on the hall stand.',
   study: 'You are in the study. Someone left a page in the old typewriter.',
   library: 'You are in the library. One book on the shelf is glowing.',
@@ -37,12 +37,12 @@ const solid = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
 
 // One tile of rain is repeated down the picture, so sliding it one tile height loops without a seam.
 const RAIN_TILE = 110;
-const rain = () => {
+const rain = ([x, y, w, h] = [0, 0, 680, 440], drops = 40, opacity = 0.4) => {
   let d = '';
-  for (let tile = -1; tile < 4; tile++) {
-    for (let i = 0; i < 40; i++) d += `M${(i * 97) % 680} ${tile * RAIN_TILE + ((i * 53) % RAIN_TILE)} l-4 14 `;
+  for (let tile = -1; tile * RAIN_TILE < h; tile++) {
+    for (let i = 0; i < drops; i++) d += `M${x + ((i * 97) % w)} ${y + tile * RAIN_TILE + ((i * 53) % RAIN_TILE)} l-4 14 `;
   }
-  return `<g class="rain">${lines(d, C.white, 1, 'opacity="0.4"')}</g>`;
+  return `<g class="rain">${lines(d, C.white, 1.5, `opacity="${opacity}"`)}</g>`;
 };
 
 const lightning = (bolt, [x, y, w, h]) =>
@@ -112,11 +112,13 @@ const item = (id, x, y) =>
 const storyWindow = (id, x, y, w, h) => {
   const shape = `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
   return `<clipPath id="window-${id}">${shape}</clipPath><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.sky}"/>`
-    + `<g clip-path="url(#window-${id})">${rain()}${lightning(`M${x + w * 0.7} ${y} L${x + w * 0.5} ${y + h * 0.45} h${w * 0.14} L${x + w * 0.35} ${y + h}`, [x, y, w, h])}</g>`
+    + `<g clip-path="url(#window-${id})">${rain([x, y, w, h], 18, 0.75)}${lightning(`M${x + w * 0.7} ${y} L${x + w * 0.5} ${y + h * 0.45} h${w * 0.14} L${x + w * 0.35} ${y + h}`, [x, y, w, h])}</g>`
     + lines(`M${x} ${y} h${w} v${h} h${-w} Z M${x + w / 2} ${y} v${h} M${x} ${y + h / 2} h${w}`);
 };
 
-const SHELL = 'M40 20 L170 80 H510 L640 20 M40 320 L170 240 H510 L640 320 M170 80 V240 M510 80 V240 M118 320 L242 240 M252 320 L304 240 M428 320 L376 240 M562 320 L438 240';
+// Rooms are drawn around a 340 by 160 back wall, then moved down to sit in the middle of the picture.
+const DROP = 50;
+const SHELL = 'M-112 -50 L170 80 H510 L792 -50 M-74 390 L170 240 H510 L754 390 M170 80 V240 M510 80 V240 M10 390 L242 240 M206 390 L304 240 M474 390 L376 240 M670 390 L438 240';
 const LAMP = lines('M400 80 V92 M382 112 L392 92 H408 L418 112 Z', C.amber);
 
 function inside(id) {
@@ -133,21 +135,22 @@ function inside(id) {
   if (ways.right) door(ways.right, 'M618 307 V76 L540 106 V258', 'M568 190 L550 188', [534, 76, 88, 232]);
 
   if (isHall) {
-    body.push(storyWindow(id, 292, 100, 96, 72));
+    body.push(storyWindow(id, 270, 92, 136, 92));
     if (ways.up) {
       body.push(lines('M402 240 H420 V218 H438 V196 H456 V174 H474 V152 H492 V130 H508 M402 240 L492 130', C.cyan, 3));
       hotspots.push({ kind: 'stairs', to: ways.up, label: 'Stairs up', box: [400, 120, 110, 120] });
     }
     if (ways.down) {
-      body.push(lines('M180 240 L198 206 H266 L262 240 Z M200 214 H260 M196 223 H258 M192 232 H254', C.cyan, 3));
-      hotspots.push({ kind: 'stairs', to: ways.down, label: 'Stairs down', box: [176, 196, 96, 48] });
+      // An open trapdoor: the lid stands up behind a hole with steps going down into it.
+      body.push(solid('M186 258 H262 L250 306 H162 Z', C.sky), lines('M186 258 H262 L250 306 H162 Z M183 270 H254 M177 282 H248 M171 294 H242', C.cyan, 3), lines('M186 258 L192 224 H268 L262 258', C.cyan, 3));
+      hotspots.push({ kind: 'stairs', to: ways.down, label: 'Stairs down', box: [160, 222, 110, 86] });
     }
     if (id === 'hall') body.push(lines('M300 262 H380 M312 262 L304 318 M368 262 L376 318'));
     body.push(item(id, 276, 192));
     hotspots.push({ kind: 'item', label: ITEMS[id].name, box: [272, 188, 136, 80] });
     if (id === 'hall' || id === 'attic') hotspots.push({ kind: 'egg', egg: 'ghost', label: 'Ghost', box: [196, 104, 52, 58] });
   } else {
-    body.push(storyWindow(id, 206, 104, 92, 68), LAMP);
+    body.push(storyWindow(id, 190, 96, 132, 96), LAMP);
     body.push(lines('M250 262 H430 L446 276 H234 Z M248 276 V312 M432 276 V312'));
     body.push(item(id, 276, 192));
     hotspots.push({ kind: 'item', label: ITEMS[id].name, box: [272, 188, 136, 80] });
@@ -158,7 +161,10 @@ function inside(id) {
       body.push(ghostShape(446, 122));
     }
   }
-  return { svg: svg(body.join('')), hotspots };
+  return {
+    svg: svg(`<g transform="translate(0 ${DROP})">${body.join('')}</g>`),
+    hotspots: hotspots.map((h) => ({ ...h, box: [h.box[0], h.box[1] + DROP, h.box[2], h.box[3]] })),
+  };
 }
 
 export const scene = (id) => ({ ...(id === OUTSIDE ? outside() : inside(id)), narration: NARRATION[id] });

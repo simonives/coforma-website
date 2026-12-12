@@ -4,6 +4,17 @@ import { scene, ITEMS, VIEW } from './scenes.js';
 
 const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const USE_MS = 350;
+const SPIN_MS = 900;
+const WORD = 'eudaimonia';
+const REWARD = "You've read every room. The ghosts tip their hats.";
+// Stand-in lines, to be refined. None of them states a fact about Coforma.
+const EGGS = {
+  tank: ['The water tank', 'Clang. The tank sounds about half full. Then, from inside, something knocks back.'],
+  windmill: ['The windmill', 'The blades creak round. The story behind the name Coforma is waiting to be told up here.'],
+  ghost: ['You caught a ghost', '"Have you tried turning the house off and on again?" it asks, and slips through your fingers.'],
+  portrait: ['The portrait', 'The original Coforma logo, and a signature.'],
+  eudaimonia: ['Eudaimonia', 'Human flourishing, the end of all our effort. Every light in the house comes on.'],
+};
 
 const $ = (selector) => document.querySelector(selector);
 const story = $('#story');
@@ -24,6 +35,10 @@ const skipLink = $('.skip-link');
 let current = OUTSIDE;
 let visited = new Set();
 let pending = 0; // a timer for the item being used; any new choice cancels it
+let opener = null; // the egg to hand focus back to
+let taps = 0;
+let typed = '';
+let rewarded = false;
 
 const name = (id) => $(`#room-${id} h2`).textContent.split(': ')[0];
 const inHouse = () => document.body.dataset.mode === 'house';
@@ -78,12 +93,18 @@ function spotFor(hotspot) {
   let el;
   if (kind === 'door' || kind === 'stairs') el = button('', () => walk(to), { spot: `${kind}:${to}` });
   else if (kind === 'item') el = button('', () => useItem(), { spot: 'item' });
-  else return null;
+  else el = button('', () => findEgg(hotspot.egg, el), { egg: hotspot.egg });
   el.className = 'spot';
-  el.title = label;
-  // These repeat the buttons under the picture, so keyboard and screen reader users meet each move once.
-  el.tabIndex = -1;
-  el.setAttribute('aria-hidden', 'true');
+  if (kind === 'egg') {
+    // Eggs have no other button, so each one is named and reachable by keyboard.
+    el.classList.add(`spot-${hotspot.egg}`);
+    el.setAttribute('aria-label', label);
+  } else {
+    // These repeat the buttons under the picture, so keyboard and screen reader users meet each move once.
+    el.title = label;
+    el.tabIndex = -1;
+    el.setAttribute('aria-hidden', 'true');
+  }
   el.style.left = `${((x + w / 2) / VIEW[0]) * 100}%`;
   el.style.top = `${((y + h / 2) / VIEW[1]) * 100}%`;
   el.style.width = `max(44px, ${(w / VIEW[0]) * 100}%)`;
@@ -95,7 +116,7 @@ function draw() {
   const { svg, hotspots, narration } = scene(current);
   house.dataset.scene = current;
   picture.innerHTML = svg; // our own drawing from scenes.js, never outside text
-  spots.replaceChildren(...hotspots.map(spotFor).filter(Boolean));
+  spots.replaceChildren(...hotspots.map(spotFor));
   view.classList.toggle('is-read', visited.has(current));
   status.textContent = narration;
   drawControls();
@@ -104,6 +125,8 @@ function draw() {
 function walk(to, { focus = true } = {}) {
   clearTimeout(pending);
   current = to;
+  taps = 0;
+  view.classList.remove('is-lit');
   draw();
   replay(view, 'arriving');
   if (focus) view.focus({ preventScroll: true });
@@ -117,6 +140,7 @@ function showDialog(children) {
 
 function openRoom(id) {
   clearTimeout(pending);
+  opener = null;
   showDialog([...$(`#room-${id}`).children].map((child) => child.cloneNode(true)));
   visited = visit(visited, id);
   view.classList.add('is-read');
@@ -129,6 +153,38 @@ function useItem() {
   if (!moving()) return openRoom(id);
   replay(view, 'using');
   pending = setTimeout(() => openRoom(id), USE_MS);
+}
+
+function showEgg(egg) {
+  const [heading, line] = EGGS[egg];
+  const title = document.createElement('h2');
+  title.textContent = heading;
+  const text = document.createElement('p');
+  text.textContent = line;
+  const extra = egg === 'portrait' ? [$('#room-study .plate').cloneNode(true)] : [];
+  showDialog([title, text, ...extra]);
+}
+
+function findEgg(egg, spot = null) {
+  clearTimeout(pending);
+  opener = spot;
+  if (egg === 'sign') {
+    taps = (taps + 1) % 3;
+    replay(view, 'tapped');
+    if (taps === 0) lightUp();
+    return;
+  }
+  if (egg === 'windmill' && moving()) {
+    replay(view, 'spinning');
+    pending = setTimeout(() => showEgg(egg), SPIN_MS);
+    return;
+  }
+  showEgg(egg);
+}
+
+function lightUp() {
+  view.classList.add('is-lit');
+  showEgg('eudaimonia');
 }
 
 /** Links and the jump menu: stand in the room and read it in one step. */
@@ -157,6 +213,15 @@ function setMode(mode) {
 document.addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (dialog.open || !inHouse()) return;
+  if (event.key.length === 1) {
+    typed = (typed + event.key.toLowerCase()).slice(-WORD.length);
+    if (typed === WORD) {
+      typed = '';
+      opener = null;
+      lightUp();
+      return;
+    }
+  }
   const focused = document.activeElement;
   if (focused !== document.body && !house.contains(focused)) return;
   if (KEYS.includes(event.key)) {
@@ -175,7 +240,16 @@ document.addEventListener('keydown', (event) => {
 });
 
 dialog.querySelector('.close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => { if (inHouse()) view.focus({ preventScroll: true }); });
+dialog.addEventListener('close', () => {
+  if (!inHouse()) return;
+  (opener?.isConnected ? opener : view).focus({ preventScroll: true });
+  if (!rewarded && allVisited(visited)) {
+    rewarded = true;
+    view.classList.add('is-complete');
+    // A short wait so the focus announcement does not talk over this one.
+    setTimeout(() => { reward.textContent = REWARD; }, 150);
+  }
+});
 plainToggle.addEventListener('click', () => setMode(inHouse() ? 'plain' : 'house'));
 motionButton.addEventListener('click', () => setMotion(!moving()));
 
