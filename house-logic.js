@@ -1,4 +1,4 @@
-// The house: floor 0 is the cellar, floor 3 the attic; column 1 holds the stairs.
+// The house: floor 0 is the cellar, floor 3 the attic; column 1 is the hall and stairs.
 const room = (id, floor, col) => Object.freeze({ id, floor, col });
 
 export const ROOMS = Object.freeze([
@@ -12,34 +12,31 @@ export const ROOMS = Object.freeze([
   room('attic', 3, 1),
 ]);
 
+export const OUTSIDE = 'outside';
+
 const STAIRS = 1;
 const byId = (id) => ROOMS.find((r) => r.id === id);
 const at = (floor, col) => ROOMS.find((r) => r.floor === floor && r.col === col);
+const middle = (floor) => at(floor, STAIRS)?.id;
 
-export function move(id, dir) {
-  const { floor, col } = byId(id);
-  if (dir === 'left' || dir === 'right') {
-    return at(floor, col + (dir === 'left' ? -1 : 1))?.id ?? id;
-  }
-  const next = floor + (dir === 'up' ? 1 : -1);
-  return (at(next, col) ?? at(next, STAIRS))?.id ?? id;
+/** Where a visitor can go from a view. Keys that lead nowhere are left out. */
+export function exits(scene) {
+  if (scene === OUTSIDE) return { up: 'hall' };
+  const { floor, col } = byId(scene);
+  if (col !== STAIRS) return { back: middle(floor) };
+  const found = {
+    left: at(floor, 0)?.id,
+    right: at(floor, 2)?.id,
+    up: middle(floor + 1),
+    down: middle(floor - 1),
+    outside: scene === 'hall' ? OUTSIDE : undefined,
+  };
+  return Object.fromEntries(Object.entries(found).filter(([, to]) => to));
 }
 
-export function path(from, to) {
-  const start = byId(from);
-  const end = byId(to);
-  const walked = [from];
-  let { floor, col } = start;
-  const step = () => walked.push(at(floor, col).id);
-  const across = (target) => {
-    while (col !== target) { col += Math.sign(target - col); step(); }
-  };
-  if (floor !== end.floor) {
-    across(STAIRS);
-    while (floor !== end.floor) { floor += Math.sign(end.floor - floor); step(); }
-  }
-  across(end.col);
-  return walked;
+export function keyTo(scene, key) {
+  const to = exits(scene);
+  return { ArrowLeft: to.left ?? to.back, ArrowRight: to.right ?? to.back, ArrowUp: to.up, ArrowDown: to.down }[key];
 }
 
 export const visit = (visited, id) => (byId(id) ? new Set(visited).add(id) : new Set(visited));
