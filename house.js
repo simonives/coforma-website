@@ -17,6 +17,7 @@ const buttons = new Map();
 let at = 'hall';
 let visited = new Set();
 let walk = 0; // bumped on every new choice, which cancels the walk in progress
+let rewardPending = false;
 
 const span = (className, text = '') => {
   const el = document.createElement('span');
@@ -39,13 +40,14 @@ function markVisited(id) {
   const wasComplete = allVisited(visited);
   if (!visited.has(id)) {
     buttons.get(id).classList.add('is-visited');
-    buttons.get(id).append(span('visually-hidden', ' (visited)'));
+    buttons.get(id).append(' ', span('visit-mark', 'visited'));
   }
   visited = visit(visited, id);
   if (!wasComplete && allVisited(visited)) document.dispatchEvent(new CustomEvent('house:complete'));
 }
 
 function open(id) {
+  walk++;
   dialogBody.replaceChildren(...[...section(id).children].map((child) => child.cloneNode(true)));
   dialogBody.querySelector('h2').id = 'room-dialog-title';
   if (!dialog.open) dialog.showModal();
@@ -114,7 +116,7 @@ for (const corner of ['west', 'east', 'cellar']) {
 }
 
 document.addEventListener('house:complete', () => {
-  reward.textContent = "You've seen every room. The ghosts tip their hats.";
+  rewardPending = true; // announced after the dialog closes, while the page can be heard
   mortarboard.hidden = false;
   house.classList.add('is-complete');
 });
@@ -147,7 +149,7 @@ document.addEventListener('keydown', (event) => {
   if (direction) {
     event.preventDefault();
     walk++;
-    place(move(at, direction));
+    place(move(focused.dataset.roomButton ?? at, direction));
     buttons.get(at).focus();
   } else if ((event.key === 'Enter' || event.key === ' ') && (focused === document.body || focused === house)) {
     event.preventDefault();
@@ -158,6 +160,11 @@ document.addEventListener('keydown', (event) => {
 dialog.querySelector('.close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   if (document.body.dataset.mode === 'house') buttons.get(at).focus();
+  if (rewardPending) {
+    rewardPending = false;
+    // A short wait so the focus announcement does not talk over this one.
+    setTimeout(() => { reward.textContent = "You've seen every room. The ghosts tip their hats."; }, 150);
+  }
 });
 toggle.addEventListener('click', () => setMode(document.body.dataset.mode === 'house' ? 'plain' : 'house'));
 

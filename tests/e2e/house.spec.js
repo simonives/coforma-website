@@ -197,3 +197,48 @@ test('a visited room keeps its stairs', async ({ page }) => {
   await expect(room(page, 'hall')).toHaveClass(/is-visited/);
   await expect(room(page, 'hall')).toHaveCSS('background-image', /repeating-linear-gradient/);
 });
+
+test('Enter during a walk keeps the latest choice', async ({ page }) => {
+  await page.goto('/');
+  await expect(character(page)).toHaveAttribute('data-at', 'hall');
+  await page.evaluate(() => {
+    document.querySelector('[data-room-button="attic"]').click();
+    document.activeElement.blur();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  await page.waitForTimeout(1200);
+  await expect(title(page)).toHaveText('Mount Isa Room: where it started');
+  await expect(character(page)).toHaveAttribute('data-at', 'mount-isa');
+});
+
+test('the reward is announced once the last room is closed', async ({ page }) => {
+  await page.goto('/');
+  for (const id of ROOMS.slice(0, -1)) {
+    await room(page, id).click();
+    await expect(dialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+  }
+  await room(page, ROOMS.at(-1)).click();
+  await expect(dialog(page)).toBeVisible();
+  await expect(page.locator('#reward')).toHaveText('');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#reward')).toHaveText("You've seen every room. The ghosts tip their hats.");
+});
+
+test('a visited room says so visibly', async ({ page }) => {
+  await page.goto('/#room-library');
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  const mark = room(page, 'library').getByText('visited');
+  await expect(mark).toBeVisible();
+  expect((await mark.boundingBox()).width).toBeGreaterThan(20);
+});
+
+test('arrows start from the focused room', async ({ page }) => {
+  await page.goto('/');
+  await room(page, 'library').focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(character(page)).toHaveAttribute('data-at', 'schoolroom');
+  await expect(room(page, 'schoolroom')).toBeFocused();
+});
