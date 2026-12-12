@@ -12,9 +12,16 @@ jobs:
     if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages'
     steps:
       - name: Purge Cloudflare cache
+        env:
+          ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          curl -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" \
-            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
+          if [ -z "$ZONE_ID" ] || [ -z "$API_TOKEN" ]; then
+            echo "Cloudflare is not set up yet; nothing to purge."
+            exit 0
+          fi
+          curl -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $API_TOKEN" \
             -H "Content-Type: application/json" \
             --data '{"purge_everything": true}' \
             --fail-with-body
