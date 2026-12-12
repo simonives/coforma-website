@@ -29,7 +29,8 @@ button { font-family: var(--mono); font-size: 0.95rem; background: var(--slab); 
 body[data-mode="house"] header .title img { display: block; }
 /* Pink marks an option; cyan moves you through the house. */
 .options { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--violet); }
-.options button { color: var(--pink); border-color: var(--pink); }
+.options button { color: var(--pink); border-color: var(--pink); margin: 0 12px 0 0; }
+#band-note { font-size: 0.9rem; margin: 8px 0 0; }
 body[data-mode="house"] header > img { display: none; }
 
 /* The view: a picture with real buttons laid over the things that can be used. */
