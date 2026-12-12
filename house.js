@@ -6,6 +6,7 @@ const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const USE_MS = 350;
 const SPIN_MS = 900;
 const WORD = 'eudaimonia';
+const EFFECTS = ['arriving', 'using', 'tapped', 'spinning'];
 const REWARD = "You've read every room. The ghosts tip their hats.";
 // Stand-in lines, to be refined. None of them states a fact about Coforma.
 const EGGS = {
@@ -35,7 +36,7 @@ const skipLink = $('.skip-link');
 let current = OUTSIDE;
 let visited = new Set();
 let pending = 0; // a timer for the item being used; any new choice cancels it
-let opener = null; // the egg to hand focus back to
+let opener = null; // where focus goes when the dialog closes: an egg, or the 'use' button
 let taps = 0;
 let typed = '';
 let rewarded = false;
@@ -81,7 +82,7 @@ function drawControls() {
     return el;
   });
   if (current !== OUTSIDE) {
-    const useButton = button(ITEMS[current].action, () => useItem());
+    const useButton = button(ITEMS[current].action, () => useItem('use'));
     useButton.id = 'use';
     moves.push(useButton);
   }
@@ -124,6 +125,7 @@ function draw() {
 
 function walk(to, { focus = true } = {}) {
   clearTimeout(pending);
+  view.classList.remove(...EFFECTS);
   current = to;
   taps = 0;
   view.classList.remove('is-lit');
@@ -133,26 +135,27 @@ function walk(to, { focus = true } = {}) {
 }
 
 function showDialog(children) {
+  view.classList.remove(...EFFECTS); // a finished effect must not replay later
   dialogBody.replaceChildren(...children);
   dialogBody.querySelector('h2').id = 'room-dialog-title';
   if (!dialog.open) dialog.showModal();
 }
 
-function openRoom(id) {
+function openRoom(id, returnTo = null) {
   clearTimeout(pending);
-  opener = null;
+  opener = returnTo;
   showDialog([...$(`#room-${id}`).children].map((child) => child.cloneNode(true)));
   visited = visit(visited, id);
   view.classList.add('is-read');
   drawControls();
 }
 
-function useItem() {
+function useItem(returnTo = null) {
   clearTimeout(pending);
   const id = current;
-  if (!moving()) return openRoom(id);
+  if (!moving()) return openRoom(id, returnTo);
   replay(view, 'using');
-  pending = setTimeout(() => openRoom(id), USE_MS);
+  pending = setTimeout(() => openRoom(id, returnTo), USE_MS);
 }
 
 function showEgg(egg) {
@@ -172,6 +175,7 @@ function findEgg(egg, spot = null) {
     taps = (taps + 1) % 3;
     replay(view, 'tapped');
     if (taps === 0) lightUp();
+    else status.textContent = taps === 1 ? 'The sign buzzes.' : 'The sign buzzes louder.';
     return;
   }
   if (egg === 'windmill' && moving()) {
@@ -183,6 +187,7 @@ function findEgg(egg, spot = null) {
 }
 
 function lightUp() {
+  clearTimeout(pending);
   view.classList.add('is-lit');
   showEgg('eudaimonia');
 }
@@ -232,17 +237,20 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     if (current === OUTSIDE) walk('hall');
     else useItem();
-  } else if (event.key === 'Escape') {
-    const { back, outside } = exits(current);
-    const to = back ?? outside;
-    if (to) walk(to);
+  } else if (event.key === 'Escape' && current !== OUTSIDE) {
+    // One step back towards the hall, then out of the front door.
+    const { back, outside, down, up } = exits(current);
+    walk(back ?? outside ?? down ?? up);
   }
 });
 
+// Only the one-off effects end; the weather loops for ever.
+view.addEventListener('animationend', () => view.classList.remove(...EFFECTS));
 dialog.querySelector('.close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   if (!inHouse()) return;
-  (opener?.isConnected ? opener : view).focus({ preventScroll: true });
+  const target = opener === 'use' ? $('#use') : opener;
+  (target?.isConnected ? target : view).focus({ preventScroll: true });
   if (!rewarded && allVisited(visited)) {
     rewarded = true;
     view.classList.add('is-complete');

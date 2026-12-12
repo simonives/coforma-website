@@ -48,13 +48,14 @@ body[data-mode="house"] header img { display: none; }
 /* Weather and motion. Nothing moves unless the body says motion is on. */
 .lightning { opacity: 0; }
 .blades { transform-origin: 72px 188px; }
-.prop { transform-origin: 108px 38px; transform-box: view-box; }
+.prop { transform-box: fill-box; transform-origin: center; }
 [data-motion="on"] .rain { animation: fall 0.6s linear infinite; }
 [data-motion="on"] .lightning { animation: strike 11s linear infinite; }
 [data-motion="on"] .drift, [data-motion="on"] .spot-ghost { animation: drift 5s ease-in-out infinite alternate; }
 /* A ghost holds still while someone is trying to catch it. */
 [data-motion="on"] .spot-ghost:hover, [data-motion="on"] .spot-ghost:focus-visible { animation-play-state: paused; }
 [data-motion="on"] .spinning .blades { animation: spin 0.9s ease-in; }
+[data-motion="on"] .using .prop { animation: spin 0.35s linear; }
 [data-motion="on"] .tapped .neon { animation: pulse 0.35s ease-out; }
 @keyframes spin { to { transform: rotate(720deg); } }
 [data-motion="on"] .neon { animation: hum 7s linear infinite; }

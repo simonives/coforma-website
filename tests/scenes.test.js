@@ -55,3 +55,21 @@ test('hotspots stay inside the picture', () => {
     }
   }
 });
+
+test('every drawn indoor ghost can be caught', () => {
+  for (const id of ['hall', 'library', 'flight-deck', 'schoolroom', 'attic']) {
+    assert.ok(scene(id).hotspots.some((h) => h.egg === 'ghost'), id);
+  }
+});
+
+test('outside egg targets do not collide at phone width', () => {
+  // At 320px the picture is about 300px wide, so 44px is this many picture units.
+  const min = 44 * (VIEW[0] / 300);
+  const rects = scene(OUTSIDE).hotspots.filter((h) => h.kind === 'egg').map(({ label, box: [x, y, w, h] }) => {
+    const [width, height] = [Math.max(w, min), Math.max(h, min)];
+    return { label, l: x + w / 2 - width / 2, r: x + w / 2 + width / 2, t: y + h / 2 - height / 2, b: y + h / 2 + height / 2 };
+  });
+  for (const [i, a] of rects.entries()) {
+    for (const b of rects.slice(i + 1)) assert.ok(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t, `${a.label} overlaps ${b.label}`);
+  }
+});

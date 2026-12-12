@@ -86,7 +86,7 @@ function outside() {
       egg('sign', 'Neon sign', [142, 30, 396, 74]),
       egg('tank', 'Water tank', [574, 264, 64, 122]),
       egg('windmill', 'Windmill', [38, 150, 70, 100]),
-      egg('ghost', 'Ghost', [104, 110, 52, 58]),
+      egg('ghost', 'Ghost', [566, 40, 52, 58]),
     ],
   };
 }
@@ -158,7 +158,7 @@ function inside(id) {
       body.push(lines('M428 118 H488 V190 H428 Z M442 180 Q458 148 474 180'), `<circle cx="458" cy="145" r="11" fill="none" stroke="${C.violet}" stroke-width="2"/>`);
       hotspots.push({ kind: 'egg', egg: 'portrait', label: 'Portrait', box: [428, 118, 60, 72] });
     } else {
-      body.push(ghostShape(446, 122));
+      hotspots.push({ kind: 'egg', egg: 'ghost', label: 'Ghost', box: [440, 116, 48, 56] });
     }
   }
   return {
