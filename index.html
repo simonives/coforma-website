@@ -20,11 +20,22 @@
     <h1>Coforma: Systems for Success</h1>
     <p>Coforma no longer trades. Its story lives on in this house. Choose a room, or use the arrow keys to explore.</p>
   </header>
-  <div class="controls">
+  <div class="toolbar">
     <button type="button" id="plain-toggle" hidden>Read it as a plain page</button>
-    <button type="button" id="still-ghosts" aria-pressed="false" hidden>Still the ghosts</button>
+    <button type="button" id="motion" hidden>Still the house</button>
   </div>
-  <div id="house" tabindex="-1" role="group" aria-label="The haunted house. Arrow keys move between rooms." hidden></div>
+  <div id="house" hidden>
+    <div id="view" tabindex="-1" role="group" aria-label="The haunted house" aria-describedby="status">
+      <div id="picture"></div>
+      <div id="spots"></div>
+    </div>
+    <p id="status" role="status"></p>
+    <nav id="controls" aria-label="Moves"></nav>
+    <details id="jump">
+      <summary>Jump to a room</summary>
+      <div id="jump-list"></div>
+    </details>
+  </div>
   <p id="reward" role="status"></p>
   <main id="story">
     <section class="room" id="room-hall" data-room="hall">
