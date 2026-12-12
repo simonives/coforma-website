@@ -2,11 +2,12 @@
 const button = document.querySelector('#band');
 const status = document.querySelector('#status');
 const FAILED = "The band couldn't start.";
+const PLAYING = 'Stop the band';
 let player = null;
 let pausedByTab = false;
 
 const label = () => {
-  button.textContent = player && !player.paused && !player.ended ? 'Stop the band' : 'Start the band';
+  button.textContent = player && !player.paused && !player.ended ? PLAYING : 'Start the band';
 };
 
 // Stopping throws the player away. A player paused while still loading can start anyway in some browsers.
@@ -44,12 +45,14 @@ const start = () => {
 
 button.addEventListener('click', () => {
   pausedByTab = false;
-  if (player && !player.paused && !player.ended) {
+  // Do what the button says, even if the player has not caught up with it yet.
+  if (button.textContent === PLAYING) {
     discard();
     return;
   }
   player ??= create();
   start();
+  button.textContent = PLAYING;
 });
 
 document.addEventListener('visibilitychange', () => {
