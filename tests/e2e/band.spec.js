@@ -80,7 +80,8 @@ test('it pauses in a hidden tab and carries on afterwards', async ({ page, brows
   await expect.poll(() => paused(page)).toBe(false);
 });
 
-test('a stopped band stays stopped when the tab returns', async ({ page }) => {
+test('a stopped band stays stopped when the tab returns', async ({ page, browserName }) => {
+  needsPlayback({ browserName });
   await page.goto('/');
   await band(page).click();
   await band(page).click();
