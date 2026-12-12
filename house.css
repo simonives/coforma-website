@@ -23,9 +23,14 @@ footer { font-family: var(--mono); color: var(--amber); font-size: 0.9rem; }
 
 button { font-family: var(--mono); font-size: 0.95rem; background: var(--slab); color: var(--cyan);
   border: 2px solid var(--cyan); border-radius: 4px; min-height: 44px; min-width: 44px; padding: 8px 14px; cursor: pointer; }
-.toolbar { max-width: 820px; margin: 0 auto 16px; display: flex; flex-wrap: wrap; gap: 12px; }
-.toolbar, #reward { max-width: 820px; margin: 0 auto 12px; }
-body[data-mode="house"] header img { display: none; }
+#reward { max-width: 820px; margin: 0 auto 12px; }
+.title { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; margin: 16px 0 8px; }
+.title img { display: block; }
+body[data-mode="house"] header .title img { display: block; }
+/* Pink marks an option; cyan moves you through the house. */
+.options { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--violet); }
+.options button { color: var(--pink); border-color: var(--pink); }
+body[data-mode="house"] header > img { display: none; }
 
 /* The view: a picture with real buttons laid over the things that can be used. */
 /* The picture shrinks on short screens so the move buttons stay in sight. */
@@ -54,7 +59,7 @@ body[data-mode="house"] header img { display: none; }
 [data-motion="on"] .drift, [data-motion="on"] .spot-ghost { animation: drift 5s ease-in-out infinite alternate; }
 /* A ghost holds still while someone is trying to catch it. */
 [data-motion="on"] .spot-ghost:hover, [data-motion="on"] .spot-ghost:focus-visible { animation-play-state: paused; }
-[data-motion="on"] .spinning .blades { animation: spin 0.9s ease-in; }
+[data-motion="on"] .windmill-on .blades { animation: spin 1.8s linear infinite; }
 [data-motion="on"] .using .prop { animation: spin 0.35s linear; }
 [data-motion="on"] .tapped .neon { animation: pulse 0.35s ease-out; }
 @keyframes spin { to { transform: rotate(720deg); } }

@@ -6,7 +6,7 @@ const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const USE_MS = 350;
 const SPIN_MS = 900;
 const WORD = 'eudaimonia';
-const EFFECTS = ['arriving', 'using', 'tapped', 'spinning'];
+const EFFECTS = ['arriving', 'using', 'tapped'];
 const REWARD = "You've read every room. The ghosts tip their hats.";
 // Stand-in lines, to be refined. None of them states a fact about Coforma.
 const EGGS = {
@@ -28,7 +28,6 @@ const controls = $('#controls');
 const jump = $('#jump');
 const dialog = $('#room-dialog');
 const dialogBody = dialog.querySelector('.dialog-body');
-const plainToggle = $('#plain-toggle');
 const motionButton = $('#motion');
 const reward = $('#reward');
 const skipLink = $('.skip-link');
@@ -40,6 +39,7 @@ let opener = null; // where focus goes when the dialog closes: an egg, or the 'u
 let taps = 0;
 let typed = '';
 let rewarded = false;
+let windmillOn = false; // once started, the windmill keeps turning
 
 const name = (id) => $(`#room-${id} h2`).textContent.split(': ')[0];
 const inHouse = () => document.body.dataset.mode === 'house';
@@ -119,6 +119,7 @@ function draw() {
   picture.innerHTML = svg; // our own drawing from scenes.js, never outside text
   spots.replaceChildren(...hotspots.map(spotFor));
   view.classList.toggle('is-read', visited.has(current));
+  view.classList.toggle('windmill-on', windmillOn);
   status.textContent = narration;
   drawControls();
 }
@@ -144,7 +145,8 @@ function showDialog(children) {
 function openRoom(id, returnTo = null) {
   clearTimeout(pending);
   opener = returnTo;
-  showDialog([...$(`#room-${id}`).children].map((child) => child.cloneNode(true)));
+  // The signature and logo hang in the portrait, so they stay out of the room's text.
+  showDialog([...$(`#room-${id}`).children].filter((child) => !child.matches('.plate')).map((child) => child.cloneNode(true)));
   visited = visit(visited, id);
   view.classList.add('is-read');
   drawControls();
@@ -178,10 +180,13 @@ function findEgg(egg, spot = null) {
     else status.textContent = taps === 1 ? 'The sign buzzes.' : 'The sign buzzes louder.';
     return;
   }
-  if (egg === 'windmill' && moving()) {
-    replay(view, 'spinning');
-    pending = setTimeout(() => showEgg(egg), SPIN_MS);
-    return;
+  if (egg === 'windmill') {
+    windmillOn = true;
+    view.classList.add('windmill-on');
+    if (moving()) {
+      pending = setTimeout(() => showEgg(egg), SPIN_MS);
+      return;
+    }
   }
   showEgg(egg);
 }
@@ -203,16 +208,13 @@ function setMotion(on) {
   motionButton.textContent = on ? 'Still the house' : 'Wake the house';
 }
 
-function setMode(mode) {
-  clearTimeout(pending);
-  document.body.dataset.mode = mode;
-  house.hidden = !inHouse();
-  motionButton.hidden = !inHouse();
-  reward.hidden = !inHouse();
-  story.hidden = inHouse();
-  skipLink.href = inHouse() ? '#view' : '#story';
-  skipLink.textContent = inHouse() ? 'Skip to the house' : 'Skip to the story';
-  plainToggle.textContent = inHouse() ? 'Read it as a plain page' : 'Back to the house';
+/** People get the house. The plain sections stay for machines and for when this script cannot run. */
+function enterHouse() {
+  document.body.dataset.mode = 'house';
+  house.hidden = false;
+  story.hidden = true;
+  skipLink.href = '#view';
+  skipLink.textContent = 'Skip to the house';
 }
 
 document.addEventListener('keydown', (event) => {
@@ -258,7 +260,6 @@ dialog.addEventListener('close', () => {
     setTimeout(() => { reward.textContent = REWARD; }, 150);
   }
 });
-plainToggle.addEventListener('click', () => setMode(inHouse() ? 'plain' : 'house'));
 motionButton.addEventListener('click', () => setMotion(!moving()));
 
 $('#jump-list').append(...ROOMS.map(({ id }) => button(name(id), () => {
@@ -274,6 +275,5 @@ window.addEventListener('hashchange', () => {
 
 setMotion(!matchMedia('(prefers-reduced-motion: reduce)').matches);
 draw();
-setMode('house');
-plainToggle.hidden = false;
+enterHouse();
 if (linked()) goAndOpen(linked());

@@ -17,13 +17,12 @@
   <a class="skip-link" href="#story">Skip to the story</a>
   <header>
     <img src="art/logo-pixel.svg" alt="Coforma" width="220" height="40">
-    <h1>Coforma: Systems for Success</h1>
+    <h1 class="title">
+      <img src="art/title-name.svg" alt="Coforma:" width="196" height="36">
+      <img src="art/title-line.svg" alt="Systems for Success" width="460" height="36">
+    </h1>
     <p>Coforma no longer trades. Its story lives on in this house. Choose a room, or use the arrow keys to explore.</p>
   </header>
-  <div class="toolbar">
-    <button type="button" id="plain-toggle" hidden>Read it as a plain page</button>
-    <button type="button" id="motion" hidden>Still the house</button>
-  </div>
   <div id="house" hidden>
     <div id="view" tabindex="-1" role="group" aria-label="The haunted house">
       <div id="picture"></div>
@@ -35,6 +34,9 @@
       <summary>Jump to a room</summary>
       <div id="jump-list"></div>
     </details>
+    <div class="options">
+      <button type="button" id="motion">Still the house</button>
+    </div>
   </div>
   <p id="reward" role="status"></p>
   <main id="story">

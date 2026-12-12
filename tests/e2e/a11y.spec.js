@@ -20,7 +20,7 @@ test('front hall has no axe violations', async ({ page }) => {
 });
 
 test('plain page has no axe violations', async ({ page }) => {
+  await page.route('**/house.js', (route) => route.abort());
   await page.goto('/');
-  await page.locator('#plain-toggle').click();
   expect(await violations(page)).toEqual([]);
 });

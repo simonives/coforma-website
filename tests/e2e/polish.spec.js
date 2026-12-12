@@ -9,11 +9,11 @@ const close = async (page) => {
 };
 
 test('a finished effect does not replay later', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Windmill', exact: true }).click();
-  await expect(title(page)).toHaveText('The windmill');
+  await page.goto('/#room-study');
   await close(page);
-  await expect(view(page)).not.toHaveClass(/spinning/);
+  await page.locator('#use').click();
+  await close(page);
+  await expect(view(page)).not.toHaveClass(/using/);
 });
 
 test('the typed word beats a pending windmill', async ({ page }) => {

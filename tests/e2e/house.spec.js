@@ -101,21 +101,12 @@ test('unknown hash starts outside', async ({ page }) => {
   await expect(dialog(page)).toBeHidden();
 });
 
-test('plain page toggle and back', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#plain-toggle').click();
-  await expect(page.locator('#story')).toBeVisible();
-  await expect(house(page)).toBeHidden();
-  await page.locator('#plain-toggle').click();
-  await expect(house(page)).toBeVisible();
-});
-
 test('without the script the page is readable', async ({ page }) => {
   await page.route('**/house.js', (route) => route.abort());
   await page.goto('/');
   await expect(page.locator('#story h2')).toHaveCount(8);
   await expect(page.locator('#story h2').first()).toBeVisible();
-  await expect(page.locator('#plain-toggle')).toBeHidden();
+  await expect(page.locator('#house')).toBeHidden();
 });
 
 test('motion runs, and can be stilled', async ({ page }) => {
