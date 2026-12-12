@@ -5,3 +5,4 @@ _site/
 .superpowers/
 .DS_Store
 .playwright-browsers/
+.claude/
