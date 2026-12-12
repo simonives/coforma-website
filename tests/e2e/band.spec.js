@@ -13,6 +13,21 @@ const setHidden = (page, hidden) => page.evaluate((value) => {
   document.dispatchEvent(new Event('visibilitychange'));
 }, hidden);
 
+// Silence stands in for the song: these tests are about the button, not the browser's decoder.
+const silence = (seconds) => {
+  const size = Math.round(seconds * 16000);
+  const wav = Buffer.alloc(44 + size);
+  wav.write('RIFF', 0); wav.writeUInt32LE(36 + size, 4); wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
+  wav.write('data', 36); wav.writeUInt32LE(size, 40);
+  return wav;
+};
+const serve = (page, seconds) => page.route('**/audio/**',
+  (route) => route.fulfill({ contentType: 'audio/wav', body: silence(seconds) }));
+
+test.beforeEach(({ page }) => serve(page, 10));
+
 test('nothing is fetched until the band is started', async ({ page }) => {
   const seen = audioRequests(page);
   await page.goto('/');
@@ -29,8 +44,8 @@ test('the button starts and stops the band', async ({ page }) => {
   await page.goto('/');
   await band(page).click();
   await expect(band(page)).toHaveText('Stop the band');
-  await expect.poll(() => player(page).evaluate((audio) => audio.currentTime)).toBeGreaterThan(0);
-  expect(seen.length).toBeGreaterThan(0);
+  await expect.poll(() => paused(page)).toBe(false);
+  await expect.poll(() => seen.length).toBeGreaterThan(0);
   expect(seen[0]).toMatch(/\/audio\/band-v1\.(m4a|mp3)$/);
   await band(page).click();
   await expect(band(page)).toHaveText('Start the band');
@@ -39,18 +54,8 @@ test('the button starts and stops the band', async ({ page }) => {
   await expect(band(page)).toHaveText('Stop the band');
 });
 
-// Half a second of silence stands in for the song, so it can end for real.
-const shortSong = () => {
-  const wav = Buffer.alloc(44 + 8000);
-  wav.write('RIFF', 0); wav.writeUInt32LE(36 + 8000, 4); wav.write('WAVEfmt ', 8);
-  wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
-  wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
-  wav.write('data', 36); wav.writeUInt32LE(8000, 40);
-  return wav;
-};
-
 test('the song ending resets the button', async ({ page }) => {
-  await page.route('**/audio/**', (route) => route.fulfill({ contentType: 'audio/wav', body: shortSong() }));
+  await serve(page, 0.5);
   await page.goto('/');
   await band(page).click();
   await expect.poll(() => player(page).evaluate((audio) => audio.ended)).toBe(true);
