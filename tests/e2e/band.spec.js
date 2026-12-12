@@ -34,7 +34,9 @@ test('the button starts and stops the band', async ({ page }) => {
   expect(seen[0]).toMatch(/\/audio\/band-v1\.(m4a|mp3)$/);
   await band(page).click();
   await expect(band(page)).toHaveText('Start the band');
-  expect(await player(page).evaluate((audio) => audio.currentTime)).toBe(0);
+  await expect(player(page)).toHaveCount(0);
+  await band(page).click();
+  await expect(band(page)).toHaveText('Stop the band');
 });
 
 // Half a second of silence stands in for the song, so it can end for real.
@@ -71,7 +73,8 @@ test('a stopped band stays stopped when the tab returns', async ({ page }) => {
   await band(page).click();
   await setHidden(page, true);
   await setHidden(page, false);
-  expect(await paused(page)).toBe(true);
+  await expect(player(page)).toHaveCount(0);
+  await expect(band(page)).toHaveText('Start the band');
 });
 
 test('a failed load says so and resets the button', async ({ page }) => {
