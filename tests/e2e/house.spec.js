@@ -114,3 +114,86 @@ test('visited rooms stay lit until reload', async ({ page }) => {
   await page.reload();
   await expect(room(page, 'library')).not.toHaveClass(/is-visited/);
 });
+
+const openEvery = async (page) => {
+  for (const id of ROOMS) {
+    await room(page, id).click();
+    await expect(dialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+  }
+};
+const ghosts = (page) => page.locator('.ghost');
+
+test('ghosts can be stilled', async ({ page }) => {
+  await page.goto('/');
+  await expect(ghosts(page)).toHaveCount(3);
+  await page.locator('#still-ghosts').click();
+  await expect(page.locator('#still-ghosts')).toHaveAttribute('aria-pressed', 'true');
+  for (const ghost of await ghosts(page).all()) await expect(ghost).toHaveCSS('animation-play-state', 'paused');
+});
+
+test('reduced motion keeps the ghosts still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(ghosts(page)).toHaveCount(3);
+  for (const ghost of await ghosts(page).all()) await expect(ghost).toHaveCSS('animation-name', 'none');
+});
+
+test('ghosts never overlap a room', async ({ page }) => {
+  await page.goto('/');
+  await expect(ghosts(page)).toHaveCount(3);
+  const boxes = async (locator) => Promise.all((await locator.all()).map((el) => el.boundingBox()));
+  const rooms = await boxes(page.locator('[data-room-button]'));
+  for (const g of await boxes(ghosts(page))) {
+    for (const r of rooms) {
+      const apart = g.x + g.width <= r.x || r.x + r.width <= g.x || g.y + g.height <= r.y || r.y + r.height <= g.y;
+      expect(apart).toBe(true);
+    }
+  }
+});
+
+test('seeing every room brings the reward', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#reward')).toHaveText('');
+  await expect(page.locator('#mortarboard')).toBeHidden();
+  await openEvery(page);
+  await expect(page.locator('#reward')).toHaveText("You've seen every room. The ghosts tip their hats.");
+  await expect(page.locator('#mortarboard')).toBeVisible();
+});
+
+test('narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await room(page, 'schoolroom').click();
+  await expect(title(page)).toHaveText('Schoolroom: Young People Ahead');
+  await page.keyboard.press('Escape');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(await fits()).toBe(true);
+  for (const id of ROOMS) {
+    const box = await room(page, id).boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.setViewportSize({ width: 568, height: 320 });
+  expect(await fits()).toBe(true);
+  const r = await room(page, 'schoolroom').boundingBox();
+  const c = await character(page).boundingBox();
+  expect(c.x >= r.x && c.x + c.width <= r.x + r.width && c.y >= r.y && c.y + c.height <= r.y + r.height).toBe(true);
+});
+
+test('art loads', async ({ page }) => {
+  const failed = [];
+  page.on('response', (response) => { if (response.status() >= 400) failed.push(response.url()); });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(ghosts(page)).toHaveCount(3);
+  expect(failed).toEqual([]);
+});
+
+test('a visited room keeps its stairs', async ({ page }) => {
+  await page.goto('/#room-hall');
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(room(page, 'hall')).toHaveClass(/is-visited/);
+  await expect(room(page, 'hall')).toHaveCSS('background-image', /repeating-linear-gradient/);
+});

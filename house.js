@@ -77,11 +77,53 @@ function setMode(mode) {
   walk++;
   document.body.dataset.mode = mode;
   house.hidden = !inHouse;
+  stillButton.hidden = !inHouse;
+  reward.hidden = !inHouse;
   story.hidden = inHouse;
   skipLink.href = inHouse ? '#house' : '#story';
   skipLink.textContent = inHouse ? 'Skip to the house' : 'Skip to the story';
   toggle.textContent = inHouse ? 'Read it as a plain page' : 'Back to the house';
 }
+
+const stillButton = document.getElementById('still-ghosts');
+const reward = document.getElementById('reward');
+
+const picture = (name, width, height) => {
+  const img = document.createElement('img');
+  img.src = `art/${name}.svg`;
+  img.alt = '';
+  img.width = width;
+  img.height = height;
+  return img;
+};
+
+// The roof sits above the attic; the mortarboard waits there until every room is seen.
+const roof = span('roof');
+roof.setAttribute('aria-hidden', 'true');
+const mortarboard = picture('mortarboard', 48, 36);
+mortarboard.id = 'mortarboard';
+mortarboard.hidden = true;
+roof.append(mortarboard);
+house.append(roof);
+
+// Ghosts haunt the empty corners of the grid, so they never cover a room.
+for (const corner of ['west', 'east', 'cellar']) {
+  const ghost = span(`ghost ghost-${corner}`);
+  ghost.setAttribute('aria-hidden', 'true');
+  house.append(ghost);
+}
+
+document.addEventListener('house:complete', () => {
+  reward.textContent = "You've seen every room. The ghosts tip their hats.";
+  mortarboard.hidden = false;
+  house.classList.add('is-complete');
+});
+
+stillButton.addEventListener('click', () => {
+  const still = stillButton.getAttribute('aria-pressed') !== 'true';
+  stillButton.setAttribute('aria-pressed', String(still));
+  house.classList.toggle('is-still', still);
+});
 
 for (const { id } of ROOMS) {
   const [name, subtitle] = section(id).querySelector('h2').textContent.split(': ');

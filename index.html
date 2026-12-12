@@ -22,8 +22,10 @@
   </header>
   <div class="controls">
     <button type="button" id="plain-toggle" hidden>Read it as a plain page</button>
+    <button type="button" id="still-ghosts" aria-pressed="false" hidden>Still the ghosts</button>
   </div>
   <div id="house" tabindex="-1" role="group" aria-label="The haunted house. Arrow keys move between rooms." hidden></div>
+  <p id="reward" role="status"></p>
   <main id="story">
     <section class="room" id="room-hall" data-room="hall">
       <h2>Front Hall</h2>
