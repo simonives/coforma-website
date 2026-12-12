@@ -1,37 +1,44 @@
-# Coforma (2011 to 2021)
+# Coforma (2011–2021)
 
-> The archive of Coforma, a small Australian consultancy run by Simon Ives and his wife Heather. Coforma no longer trades.
+Coforma ("Systems for Success") was a small Australian consultancy run by Simon Ives and his wife Heather from 2011 to 2021. Coforma no longer trades; this document is its factual archive.
 
-## Front Hall
+## Key Facts
 
-Welcome in. Simon and Heather ran Coforma, a small Australian consultancy, from 2011 to 2021. Every room here holds part of what we did. The ghosts are friendly.
+- **Name:** Coforma
+- **Status:** Closed (no longer trading)
+- **Active:** 2011–2021
+- **Founders:** Simon Ives and Heather
+- **Location:** Australia (primarily Queensland)
+- **Focus:** Management consulting, learning and development, operational readiness, and organisational change
+- **Archive URL:** https://www.coforma.com.au/
+- **Current work (Simon Ives):** https://simonives.com
 
-## Study: who ran it
+## Overview and Founders
 
-I'm Simon Ives. My wife Heather and I started Coforma when I had recently moved into management consulting after a while working in learning and development. We weren't sure which problem we were best placed to solve. We did know that Coforma wasn't going to be an ordinary company. We followed our passions and never grew too comfortable with any one market, segment or service.
+Simon Ives and his wife Heather founded Coforma in 2011, shortly after Simon moved from learning and development into management consulting. Rather than specialising in a single market, segment, or service, they shaped Coforma around work they cared about across corporate, non-profit, small business, startup, and social-impact settings.
 
-[What I do now, at simonives.com.](https://simonives.com)
+## Philosophy
 
-## Library: why
+Coforma's founding philosophy centred on *eudaimonia*—the concept from Aristotle, developed further by the Stoics, that human flourishing is the ultimate aim of human endeavour. Coforma held that organisations and projects succeed over the long term when human flourishing is placed first.
 
-Coforma's founding philosophy was that organisations and projects succeed in the long term when they put eudaimonia first. Aristotle used the word for human flourishing as the end of all our effort, and the Stoics developed it further. We held that idea more dearly as workplaces and societies changed around us, and it drove our success in all we delivered.
+## Key Engagements
 
-## Flight Deck: Virgin Australia
+### Virgin Australia (2011–2014)
 
-Virgin Australia was our first major client. Its Game Change programme, and UNIFY project, turned Virgin Blue, a cash-based airline, into a globally integrated, ticketed airline known as Virgin Australia. From 2011 to 2014 I led learning design, operational readiness and organisational change for the group covering Alliances, Schedules, Inventory, Fares and Pricing, plus Safety Systems, or ASIF. I learned more on that programme than on any other in my career.
+Virgin Australia was Coforma's first major client. During Virgin's Game Change programme and UNIFY project—which transformed Virgin Blue from a cash-based carrier into Virgin Australia, a globally integrated, ticketed airline—Simon Ives led learning design, operational readiness, and organisational change for the ASIF group (Alliances, Schedules, Inventory, Fares and Pricing, and Safety Systems).
 
-## Mount Isa Room: where it started
+### North West Queensland and SKILLED Group (2011–2012)
 
-Coforma's first work was learning and development in North West Queensland. From November 2011 to April 2012 we also designed and ran workforce training for SKILLED Group across labour hire and staffing operations in Queensland.
+Coforma's earliest work was learning and development in North West Queensland. From November 2011 to April 2012, Coforma also designed and delivered workforce training for SKILLED Group across labour hire and staffing operations in Queensland.
 
-## Schoolroom: Young People Ahead
+### Young People Ahead
 
-We set up the training management system for [Young People Ahead](https://www.youngpeopleahead.com.au), a Queensland non-profit. We focused on a partnership delivery model so the association could deliver bespoke training suitable for the clients, whilst remaining compliant with Australia's national Vocational Education and Training (VET) system.
+Coforma established the training management system for [Young People Ahead](https://www.youngpeopleahead.com.au), a Queensland non-profit. The engagement focused on a partnership delivery model that allowed the association to deliver bespoke training tailored to its clients while remaining compliant with Australia's national Vocational Education and Training (VET) system.
 
-## Workshop: other things
+### Other Work
 
-Alongside the larger engagements, we worked with corporates, startups, small businesses and non-profits, and ran a number of social programmes.
+Alongside its larger engagements, Coforma worked with corporates, startups, small businesses, and non-profits, and ran a number of social programmes.
 
-## Attic: the last room
+## Status
 
-Coforma has closed its doors, and I'm grateful to everyone who opened theirs to us. If you'd like to know what came next, visit [simonives.com](https://simonives.com).
+Coforma has closed its doors. For Simon Ives's current work, visit [simonives.com](https://simonives.com).
