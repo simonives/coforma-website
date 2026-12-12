@@ -28,6 +28,11 @@ const serve = (page, seconds) => page.route('**/audio/**',
 
 test.beforeEach(({ page }) => serve(page, 10));
 
+// GitHub's Linux WebKit has no dependable audio output, so playback is checked there in Chromium only.
+// Run the tests on a Mac to cover Safari's engine.
+const needsPlayback = ({ browserName }) =>
+  test.skip(browserName === 'webkit' && process.platform === 'linux', 'no dependable audio on Linux WebKit');
+
 test('nothing is fetched until the band is started', async ({ page }) => {
   const seen = audioRequests(page);
   await page.goto('/');
@@ -39,7 +44,8 @@ test('nothing is fetched until the band is started', async ({ page }) => {
   await expect(band(page)).toHaveAccessibleDescription('Instrumental funk rock, no words, under 4 minutes.');
 });
 
-test('the button starts and stops the band', async ({ page }) => {
+test('the button starts and stops the band', async ({ page, browserName }) => {
+  needsPlayback({ browserName });
   const seen = audioRequests(page);
   await page.goto('/');
   await band(page).click();
@@ -54,7 +60,8 @@ test('the button starts and stops the band', async ({ page }) => {
   await expect(band(page)).toHaveText('Stop the band');
 });
 
-test('the song ending resets the button', async ({ page }) => {
+test('the song ending resets the button', async ({ page, browserName }) => {
+  needsPlayback({ browserName });
   await serve(page, 0.5);
   await page.goto('/');
   await band(page).click();
@@ -62,7 +69,8 @@ test('the song ending resets the button', async ({ page }) => {
   await expect(band(page)).toHaveText('Start the band');
 });
 
-test('it pauses in a hidden tab and carries on afterwards', async ({ page }) => {
+test('it pauses in a hidden tab and carries on afterwards', async ({ page, browserName }) => {
+  needsPlayback({ browserName });
   await page.goto('/');
   await band(page).click();
   await expect(band(page)).toHaveText('Stop the band');
