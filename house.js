@@ -146,6 +146,7 @@ function openRoom(id, returnTo = null) {
   clearTimeout(pending);
   opener = returnTo;
   // The signature and logo hang in the portrait, so they stay out of the room's text.
+  dialog.dataset.room = id; // lets one room's page look different, such as the typed study page
   showDialog([...$(`#room-${id}`).children].filter((child) => !child.matches('.plate')).map((child) => child.cloneNode(true)));
   visited = visit(visited, id);
   view.classList.add('is-read');
@@ -161,6 +162,7 @@ function useItem(returnTo = null) {
 }
 
 function showEgg(egg) {
+  delete dialog.dataset.room;
   const [heading, line] = EGGS[egg];
   const title = document.createElement('h2');
   title.textContent = heading;

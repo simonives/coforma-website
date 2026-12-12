@@ -1,6 +1,6 @@
 # Coforma
 
-> Coforma was a small Australian consultancy run by Simon Ives and his wife from 2011 to 2021. It no longer trades. This site is its archive.
+> Coforma was a small Australian consultancy run by Simon Ives and his wife Heather from 2011 to 2021. It no longer trades. This site is its archive.
 
 The factual record of Coforma is [coforma.md](https://www.coforma.com.au/coforma.md).
 
