@@ -1,0 +1,83 @@
+import { test, expect } from '@playwright/test';
+
+const band = (page) => page.locator('#band');
+const player = (page) => page.locator('#band-player');
+const audioRequests = (page) => {
+  const seen = [];
+  page.on('request', (request) => { if (/\/audio\//.test(request.url())) seen.push(request.url()); });
+  return seen;
+};
+const paused = (page) => player(page).evaluate((audio) => audio.paused);
+const setHidden = (page, hidden) => page.evaluate((value) => {
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, hidden);
+
+test('nothing is fetched until the band is started', async ({ page }) => {
+  const seen = audioRequests(page);
+  await page.goto('/');
+  await page.locator('#controls [data-go="hall"]').click();
+  await page.waitForLoadState('networkidle');
+  expect(seen).toEqual([]);
+  await expect(player(page)).toHaveCount(0);
+  await expect(band(page)).toHaveText('Start the band');
+  await expect(band(page)).toHaveAccessibleDescription('Instrumental funk rock, no words, under 4 minutes.');
+});
+
+test('the button starts and stops the band', async ({ page }) => {
+  const seen = audioRequests(page);
+  await page.goto('/');
+  await band(page).click();
+  await expect(band(page)).toHaveText('Stop the band');
+  await expect.poll(() => player(page).evaluate((audio) => audio.currentTime)).toBeGreaterThan(0);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen[0]).toMatch(/\/audio\/band-v1\.(m4a|mp3)$/);
+  await band(page).click();
+  await expect(band(page)).toHaveText('Start the band');
+  expect(await player(page).evaluate((audio) => audio.currentTime)).toBe(0);
+});
+
+// Half a second of silence stands in for the song, so it can end for real.
+const shortSong = () => {
+  const wav = Buffer.alloc(44 + 8000);
+  wav.write('RIFF', 0); wav.writeUInt32LE(36 + 8000, 4); wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
+  wav.write('data', 36); wav.writeUInt32LE(8000, 40);
+  return wav;
+};
+
+test('the song ending resets the button', async ({ page }) => {
+  await page.route('**/audio/**', (route) => route.fulfill({ contentType: 'audio/wav', body: shortSong() }));
+  await page.goto('/');
+  await band(page).click();
+  await expect.poll(() => player(page).evaluate((audio) => audio.ended)).toBe(true);
+  await expect(band(page)).toHaveText('Start the band');
+});
+
+test('it pauses in a hidden tab and carries on afterwards', async ({ page }) => {
+  await page.goto('/');
+  await band(page).click();
+  await expect(band(page)).toHaveText('Stop the band');
+  await setHidden(page, true);
+  await expect.poll(() => paused(page)).toBe(true);
+  await setHidden(page, false);
+  await expect.poll(() => paused(page)).toBe(false);
+});
+
+test('a stopped band stays stopped when the tab returns', async ({ page }) => {
+  await page.goto('/');
+  await band(page).click();
+  await band(page).click();
+  await setHidden(page, true);
+  await setHidden(page, false);
+  expect(await paused(page)).toBe(true);
+});
+
+test('a failed load says so and resets the button', async ({ page }) => {
+  await page.route('**/audio/**', (route) => route.fulfill({ status: 404, body: '' }));
+  await page.goto('/');
+  await band(page).click();
+  await expect(page.locator('#status')).toHaveText("The band couldn't start.");
+  await expect(band(page)).toHaveText('Start the band');
+});
