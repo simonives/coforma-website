@@ -55,3 +55,11 @@ test('the title is in pixel lettering and still reads as text', async ({ page })
   const loaded = await page.locator('h1 img').evaluateAll((all) => all.length > 0 && all.every((img) => img.naturalWidth > 0));
   expect(loaded).toBe(true);
 });
+
+test('the study page is typed, and only the study', async ({ page }) => {
+  const body = page.locator('#room-dialog .dialog-body p').first();
+  await page.goto('/#room-study');
+  await expect(body).toHaveCSS('font-family', /Courier/);
+  await page.goto('/#room-library');
+  await expect(body).not.toHaveCSS('font-family', /Courier/);
+});
