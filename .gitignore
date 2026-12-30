@@ -5,4 +5,8 @@ _site/
 .superpowers/
 .DS_Store
 .playwright-browsers/
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/verify/
+!.claude/skills/verify/SKILL.md
